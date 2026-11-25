@@ -89,6 +89,8 @@ alibaug:['Date night setup','Birthday celebration decor','Proposal / anniversary
 const CAN=['Cancelled 15 days prior to check-in: 40% cancellation charge.','Cancelled 8-14 days before check-in: 60% cancellation charge.','Cancelled 4 days or less before check-in: 100% cancellation charge.','No date changes or refunds within 3 days of check-in.','No date changes or refunds for weekends, long weekends, public holidays and festivals (Diwali, Christmas, NYE, Holi, etc.).','All valid refunds are processed via bank transfer or GPay.'];
 const PRE={karjat:{forest:[[8000,2750],[11000,2750]],rangers:[[8000,2750],[11000,2750]],hunters:[[6500,2750],[9000,2750]]},kamshet:{sambars:[[8000,2750],[11000,2750]],rangers:[[8000,2750],[11000,2750]],colony:[[2500],[3500]]},alibaug:{coves:[[7500,2750],[11000,2750]],rangers:[[7500,2750],[11000,2750]],cocohut:[[6500,0],[7500,0]]}};
 Object.keys(PRE).forEach(p=>Object.keys(PRE[p]).forEach(r=>{PR[p].rooms[r].a={wk:PRE[p][r][0],sat:PRE[p][r][1]}}));
+const NY1={karjat:{forest:45000,rangers:40000,hunters:25000},kamshet:{sambars:45000,rangers:40000},alibaug:{coves:20000,rangers:25000,cocohut:14000}};
+Object.keys(NY1).forEach(p=>Object.keys(NY1[p]).forEach(r=>{PR[p].rooms[r].n1=[NY1[p][r],10000]}));
 let rooms=[],last=null,pr=$('pr');$('ci').min=TODAY;$('co').min=TODAY;
 const fd=d=>d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const nights=()=>{const o=[],a=new Date($('ci').value),b=new Date($('co').value);if(isNaN(a)||isNaN(b))return o;for(let d=new Date(a);d<b;d.setUTCDate(d.getUTCDate()+1))o.push(new Date(d));return o};
@@ -97,7 +99,7 @@ function drawRooms(){const p=PR[pr.value];$('rooms').innerHTML=rooms.map((r,i)=>
 function drawAdds(){const L=ADD[pr.value];$('adds').innerHTML=L.map((l,i)=>`<div class="ar"><label><input type="checkbox" data-ad="${i}"> ${l}</label><input type="number" min="0" placeholder="₹ amount" data-am="${i}" disabled></div>`).join('')}
 function autoAssign(){let a=num('ad'),k=num('k5'),f=num('k0');if(!rooms.length)rooms.push({t:Object.keys(PR[pr.value].rooms)[0],a:0,k:0,f:0});const n=rooms.length;rooms.forEach((r,i)=>{const mx=PR[pr.value].rooms[r.t].max;r.a=i==n-1?a:Math.min(a,2);a-=r.a;r.k=0;r.f=0});rooms.forEach(r=>{const mx=PR[pr.value].rooms[r.t].max;const c=Math.max(0,mx-r.a);r.k=Math.min(k,c);k-=r.k});if(k&&n)rooms[n-1].k+=k;rooms.forEach(r=>{r.f=f;f=0});drawRooms()}
 const nyP=(y,n)=>{const ks=Object.keys(y.s).map(Number).sort((a,b)=>a-b);if(y.x){const b=ks.filter(k=>k<=n).pop()||ks[0];return y.s[b]+Math.max(0,n-b)*y.x}return y.s[ks.find(k=>k>=n)||ks[ks.length-1]]};
-const nl=L=>[L.ny&&L.ny+' New Year package',L.sp&&L.sp+' Christmas special',L.wk&&L.wk+' weekday',L.we&&L.we+' Saturday'].filter(Boolean).join(' + ')+' night(s)';
+const nl=L=>[L.ny&&L.ny+' New Year package',L.n1&&L.n1+' New Year (31 Dec)',L.sp&&L.sp+' Christmas special',L.wk&&L.wk+' weekday',L.we&&L.we+' Saturday'].filter(Boolean).join(' + ')+' night(s)';
 const tot=(d,r,t)=>d.unit?t[0]*r.a+t[0]*.5*r.k:t[0]+Math.max(0,r.a-2)*t[1]+Math.max(0,r.k-Math.max(0,2-r.a))*t[1]*.5;
 function calc(){const p=PR[pr.value],ns=nights(),cap=num('ad')>30&&apMax>15?apMax:num('ad')>15?15:10,dc=Math.min(cap,num('dis')),E=[],ds=ns.map(d=>d.toISOString().slice(0,10));
  $('times').textContent=`Check-in from ${p.in} · Check-out by ${p.out}`;
@@ -107,28 +109,29 @@ function calc(){const p=PR[pr.value],ns=nights(),cap=num('ad')>30&&apMax>15?apMa
  if(!ns.length)E.push('Select check-in and check-out dates');
  else if(ds[0]<TODAY)E.push('Check-in date is in the past');else if(ds[ds.length-1]>HI)E.push('Dates are beyond the current rate cards (after 13 Mar 2027)');
  const kk=d=>d.toISOString().slice(5,10),i25=p.bundle?ns.findIndex(d=>kk(d)=='12-25'):-1,bl=i25>=0&&i25+1<ns.length;
- const h31=ns.some(d=>kk(d)=='12-31'),h1=ns.some(d=>kk(d)=='01-01'),ny=h31&&h1;
- if(h31!=h1)E.push('New Year package is sold for 2 nights only (31 Dec – 2 Jan) – include both nights');
+ const h31=ns.some(d=>kk(d)=='12-31'),h1=ns.some(d=>kk(d)=='01-01'),ny=h31&&h1,o31=h31&&!h1,nyA=ny||o31;
+ if(o31&&rooms.some(r=>!(p.rooms[r.t]||{}).n1))E.push('A selected room is not available for the New Year night (31 Dec)');
  if(ny&&rooms.some(r=>!(p.rooms[r.t]||{}).ny))E.push('A selected room is not on the New Year rate card');
  if(i25>=0&&rooms.some(r=>!(p.rooms[r.t]||{})[bl?'s2':'s1']))E.push('Christmas '+(bl?'2-night':'1-night')+' rate is not loaded for this room type yet');
  const sa=rooms.reduce((s,r)=>s+r.a,0),sk=rooms.reduce((s,r)=>s+r.k,0),sf=rooms.reduce((s,r)=>s+r.f,0),ok=sa==num('ad')&&sk==num('k5')&&sf==num('k0');
  $('alloc').innerHTML=ok?'<span class="ok">✓ All guests assigned</span>':`<span class="bad">Assigned ${sa}/${num('ad')} adults, ${sk}/${num('k5')} children, ${sf}/${num('k0')} kids</span>`;
  if(!ok)E.push('Room allocation does not match the guest count');
  let lines=[],gross=0,net=0,g={5:[0,0],18:[0,0]};
- rooms.forEach(r=>{const d=p.rooms[r.t],L={r:{a:r.a,k:r.k,f:r.f},key:r.t,nm:d.n,wk:0,we:0,sp:0,ny:0,net:0,gst:0,gross:0};
-  if(r.a<1)E.push(d.n+': needs at least 1 adult');{const mx=ny&&d.ny?d.ny.max:d.max;if(!d.unit&&r.a+r.k>mx)E.push(`${d.n}: max ${mx} guests per room`)}
+ rooms.forEach(r=>{const d=p.rooms[r.t],L={r:{a:r.a,k:r.k,f:r.f},key:r.t,nm:d.n,wk:0,we:0,sp:0,ny:0,n1:0,net:0,gst:0,gross:0};
+  if(r.a<1)E.push(d.n+': needs at least 1 adult');{const mx=nyA&&d.ny?d.ny.max:d.max;if(!d.unit&&r.a+r.k>mx)E.push(`${d.n}: max ${mx} guests per room`)}
   ns.forEach((day,ni)=>{const we=day.getUTCDay()==6,k=kk(day);const pre=kk(day)<'11-10'&&day.getUTCMonth()>=9&&day.getUTCFullYear()==2026;let t=pre?(we?d.a.sat:d.a.wk):(we?d.sat:d.wk),s=0,ex=0,fx=null;
    if(i25>=0&&(ni==i25||(bl&&ni==i25+1))){const q=bl?d.s2:d.s1;if(!q)return;t=bl?[q[0]/2,q[1]/2]:q;s=1}
    else if(p.sur&&(k=='12-25'||k=='12-26')){t=d.sat;s=1;ex=p.sur}
-   else if(k=='12-31'||k=='01-01'){if(!d.ny)return;fx=nyP(d.ny,r.a+r.k)/2;s=2}
+   else if(ny&&(k=='12-31'||k=='01-01')){if(!d.ny)return;fx=nyP(d.ny,r.a+r.k)/2;s=2}
+   else if(o31&&k=='12-31'){if(!d.n1)return;fx=d.n1[0]+Math.max(0,r.a+r.k-2)*d.n1[1];s=3}
    const gr=fx!=null?Math.round(fx):Math.round(tot(d,r,t)+ex*(r.a+.5*r.k)),nt=Math.round(gr*(1-dc/100)),unit=d.unit?t[0]*(1-dc/100):nt,rt=unit<=7500?5:18,gs=Math.round(nt*rt/100);
-   s==1?L.sp++:s==2?L.ny++:we?L.we++:L.wk++;L.gross+=gr;L.net+=nt;L.gst+=gs;gross+=gr;net+=nt;g[rt][0]+=nt;g[rt][1]+=gs});
+   s==1?L.sp++:s==2?L.ny++:s==3?L.n1++:we?L.we++:L.wk++;L.gross+=gr;L.net+=nt;L.gst+=gs;gross+=gr;net+=nt;g[rt][0]+=nt;g[rt][1]+=gs});
   lines.push(L)});
  const dn=$('drv').checked?num('drvn')*ns.length*1000:0,ad=[];
  document.querySelectorAll('[data-ad]').forEach(c=>{const i=c.dataset.ad,a=num2(i);if(c.checked&&a>0)ad.push({l:ADD[pr.value][i],a})});
  document.querySelectorAll('#cx .cxr').forEach(r=>{const a=Math.max(0,+r.querySelector('[data-ca]').value||0);if(a>0)ad.push({l:r.querySelector('[data-cn]').value.trim()||'Other service',a})});
  const svc=dn+ad.reduce((s,x)=>s+x.a,0),gsv=Math.round(svc*.18),gst=g[5][1]+g[18][1],total=net+gst+svc+gsv;
- last={ny,pk:pr.value,ns:ns.map(d=>d.toISOString()),m:{gn:$('gn').value,rn:$('rn').value,rp:$('rp').value,ad:num('ad'),k5:num('k5'),k0:num('k0'),pt:num('pt'),nr:rooms.length},lines,gross,dc,net,g,gst,dn,ad,svc,gsv,total,E};
+ last={ny:nyA,n1:o31,pk:pr.value,ns:ns.map(d=>d.toISOString()),m:{gn:$('gn').value,rn:$('rn').value,rp:$('rp').value,ad:num('ad'),k5:num('k5'),k0:num('k0'),pt:num('pt'),nr:rooms.length},lines,gross,dc,net,g,gst,dn,ad,svc,gsv,total,E};
  const x=(l,v,c)=>`<div class="t ${c||''}"><span>${l}</span><span>${v}</span></div>`;
  $('sum').innerHTML=`<h3>${p.name}</h3><p class="note">${ns.length?fd(ns[0])+' → '+fd(new Date(ns[ns.length-1].getTime()+864e5))+' · '+ns.length+' night'+(ns.length>1?'s':''):'Select dates to see the quote'}</p><hr>`+
  lines.map(L=>x(`${L.nm}<br><span class="note">${nl(L)}</span>`,INR(L.gross))).join('')+
@@ -137,7 +140,7 @@ function calc(){const p=PR[pr.value],ns=nights(),cap=num('ad')>30&&apMax>15?apMa
  (dn?x('Driver food',INR(dn)):'')+ad.map(a=>x(a.l,INR(a.a))).join('')+(gsv?x('GST 18% on services',INR(gsv),'m'):'')+
  `<div class="tot"><span>Total payable</span><span>${INR(total)}</span></div>`+
  (E.length?`<div class="errs">${E.map(e=>`<div>${e}</div>`).join('')}</div>`:'')+
- (ny&&rooms.some(r=>r.k)?'<p class="note">New Year package: children 5–10 are counted as full guests for the package price.</p>':'')+`<p class="note">Quote number is assigned when you save. Valid for 2 days from the issue date.</p><button id="dl" ${E.length?'disabled':''} style="width:100%">${editing?'Save as version '+(editing.version+1)+' &amp; download PDF':'Save quote &amp; download PDF'}</button><p class="note" id="st"></p>`;
+ (nyA&&rooms.some(r=>r.k)?'<p class="note">New Year pricing: children 5–10 are counted as full guests for the package price.</p>':'')+`<p class="note">Quote number is assigned when you save. Valid for 2 days from the issue date.</p><button id="dl" ${E.length?'disabled':''} style="width:100%">${editing?'Save as version '+(editing.version+1)+' &amp; download PDF':'Save quote &amp; download PDF'}</button><p class="note" id="st"></p>`;
  $('dl').onclick=gen}
 const num2=i=>Math.max(0,+(document.querySelector(`[data-am="${i}"]`)||{}).value||0);
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='pr')return;const rr=t.closest&&t.closest('.rr');
@@ -201,8 +204,8 @@ function makePDF(R,sn,ver,is,ex){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:
  const lines=(items,w)=>{doc.setFont('Poppins','normal');doc.setFontSize(8.5);return items.map(t=>doc.splitTextToSize(t,w))},
  ch=(ls,e)=>82+ls.reduce((a,l)=>a+l.length*12+6,0)+(e||0),
  dcard=(x,yy,w,h,lb,ti,ls,dk,tags,note)=>{if(dk){fc(PE);doc.roundedRect(x,yy,w,h,22,22,'F')}else glass(x,yy,w,h,22);lab(lb,x+22,yy+30,dk?[240,205,150]:OR);T(ti,x+22,yy+53,{f:'Serif',z:15.5,c:dk?W:INK});let cy=yy+78;ls.forEach((l,i)=>{fc(dk?MU:OR);doc.circle(x+25,cy-2.8,1.8,'F');if(tags&&tags[i]){fc(OR);doc.roundedRect(x+w-22-38,cy-9,38,12,6,6,'F');T('ADDED',x+w-22-19,cy-0.6,{f:'PoppinsS',z:5.8,c:W,al:'center',cs:.6})}l.forEach(s=>{T(s,x+36,cy,{z:8.5,c:dk?W:INK});cy+=12});cy+=6});if(note)T(note,x+22,cy+4,{s:'normal',z:7,c:GR})};
- {const cn=R.ny?CNY:CAN,GOOD=['100% advance payment confirms the booking.','Pets are welcome at no extra charge.','Children under 5 stay free; children 5–10 are charged at 50%.','Pet food is the same as the meals prepared for guests.','Driver stay is not provided – drivers can rest in the vehicle and use the washrooms on the facility.','Activities and add-ons are subject to availability and weather.'],
- ao=lines(ADD[R.pk],146),inc=lines(R.ny?p.nyinc:p.inc,189),gd=lines(GOOD,189),cl=lines(cn,189),h1=Math.max(ch(ao,16),ch(inc)),h2=Math.max(ch(gd),ch(cl));
+ {const cn=R.ny?(R.n1?['New Year stay (31 Dec) is a once-in-a-year event: no date change is possible.',CNY[1]]:CNY):CAN,GOOD=['100% advance payment confirms the booking.','Pets are welcome at no extra charge.','Children under 5 stay free; children 5–10 are charged at 50%.','Pet food is the same as the meals prepared for guests.','Driver stay is not provided – drivers can rest in the vehicle and use the washrooms on the facility.','Activities and add-ons are subject to availability and weather.'],
+ ao=lines(ADD[R.pk],146),inc=lines(R.ny?p.nyinc.map(s=>R.n1?s.replace('(31 Dec - 2 Jan)','(31 Dec)'):s):p.inc,189),gd=lines(GOOD,189),cl=lines(cn,189),h1=Math.max(ch(ao,16),ch(inc)),h2=Math.max(ch(gd),ch(cl));
  need(h1);dcard(M,y,247,h1,'Add-ons','Make it special',ao,0,ADD[R.pk].map(t=>R.ad.some(x=>x.l===t)),'Rates on request – ask your sales rep.');dcard(M+268,y,247,h1,"What's included",'Included in your stay',inc);y+=h1+16;
  need(h2);dcard(M,y,247,h2,'Good to know','Before you arrive',gd);dcard(M+268,y,247,h2,'Cancellation policy','Please read before booking',cl,1);y+=h2+16}
  need(104);const by=Math.max(y,684);fc([0,0,0]);doc.roundedRect(M,by,CW,100,24,24,'F');
