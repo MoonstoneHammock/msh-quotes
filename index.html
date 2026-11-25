@@ -81,7 +81,7 @@ kamshet:{bundle:1,name:'Kamshet, Lonavala',in:'3:00 PM',out:'11:00 AM',rooms:{ra
  nyinc:['New Year Carnival (31 Dec - 2 Jan): last sundowner pool party (Greek white theme), live band till midnight, carnival and beer games, fireworks after the countdown','BYOB bar - bring your own booze, we make the cocktails (chargeable)','High tea, dinner and breakfast','Adventure activities (the Big 5) are extra: ₹3,500 per person if booked in advance','Glampsite stay - room service is not available']},
 alibaug:{sur:1000,name:'Awas, Alibaug',in:'2:00 PM',out:'11:00 AM',rooms:{coves:Object.assign(R4('Beach Coves',[7500,2625],[9000,3150]),{ny:{s:{2:30000},x:10000,max:4}}),rangers:Object.assign(R4('Rangers Den',[8000,2800],[10000,3500]),{ny:{s:{2:30000},x:10000,max:4}}),cocohut:Object.assign(R4('Cocohut',[6500,0],[7000,0],2),{ny:{s:{2:25000},max:2}})},
  inc:['Air-conditioned room, queen bed, attached washroom, towels','Breakfast and evening high tea buffet (Veg / Non-Veg / Jain – pick one)','Swimming pool, outdoor and board games','Live band on Saturdays, movie nights on weekdays','Awas Beach a short walk away'],
- nyinc:['New Year Carnival (31 Dec - 2 Jan): last sundowner pool party (Greek white theme), live band till midnight, carnival and beer games, fireworks after the countdown','BYOB bar - bring your own booze, we make the cocktails (chargeable)','High tea and breakfast (food at Buddha Cafe is chargeable)','Glampsite stay - room service is not available']}};
+ nyinc:['New Year Carnival (31 Dec - 2 Jan): last sundowner pool party (Greek white theme), live band till midnight, carnival and beer games, fireworks after the countdown','BYOB bar - bring your own booze, we make the cocktails (chargeable)','Meals are not included (food at Buddha Cafe is chargeable)','Glampsite stay - room service is not available']}};
 const CNY=['New Year package (31 Dec - 2 Jan) is a once-in-a-year event: no date change is possible.','In case of cancellation, no refund will be given.'];
 const ADD={karjat:['Date night setup','Birthday celebration decor','Proposal / anniversary arrangements','Bonfire','Picnic by the river','Private game night setup'],
 kamshet:['Date night setup','Birthday celebration decor','Proposal / anniversary arrangements','Campfire under the stars','Adventure activities','Private game night setup','Barbeque'],
@@ -89,8 +89,9 @@ alibaug:['Date night setup','Birthday celebration decor','Proposal / anniversary
 const CAN=['Cancelled 15 days prior to check-in: 40% cancellation charge.','Cancelled 8-14 days before check-in: 60% cancellation charge.','Cancelled 4 days or less before check-in: 100% cancellation charge.','No date changes or refunds within 3 days of check-in.','No date changes or refunds for weekends, long weekends, public holidays and festivals (Diwali, Christmas, NYE, Holi, etc.).','All valid refunds are processed via bank transfer or GPay.'];
 const PRE={karjat:{forest:[[8000,2750],[11000,2750]],rangers:[[8000,2750],[11000,2750]],hunters:[[6500,2750],[9000,2750]]},kamshet:{sambars:[[8000,2750],[11000,2750]],rangers:[[8000,2750],[11000,2750]],colony:[[2500],[3500]]},alibaug:{coves:[[7500,2750],[11000,2750]],rangers:[[7500,2750],[11000,2750]],cocohut:[[6500,0],[7500,0]]}};
 Object.keys(PRE).forEach(p=>Object.keys(PRE[p]).forEach(r=>{PR[p].rooms[r].a={wk:PRE[p][r][0],sat:PRE[p][r][1]}}));
-const NY1={karjat:{forest:45000,rangers:40000,hunters:25000},kamshet:{sambars:45000,rangers:40000},alibaug:{coves:20000,rangers:25000,cocohut:14000}};
-Object.keys(NY1).forEach(p=>Object.keys(NY1[p]).forEach(r=>{PR[p].rooms[r].n1=[NY1[p][r],10000]}));
+const NYR={karjat:{forest:[45000,80000,4],rangers:[40000,70000,4],hunters:[25000,40000,3]},kamshet:{sambars:[45000,80000,6],rangers:[40000,70000,5]},alibaug:{coves:[20000,40000,4],rangers:[25000,40000,4],cocohut:[14000,25000,2]}};
+Object.keys(NYR).forEach(p=>Object.keys(NYR[p]).forEach(r=>{const[a,b,m]=NYR[p][r],d=PR[p].rooms[r];d.n1=[a,10000];d.ny={s:{2:b},x:10000,max:m}}));
+{const c=PR.kamshet.rooms.colony;c.n1=[10000,0];c.ny={u:8000,max:99}}
 let rooms=[],last=null,pr=$('pr');$('ci').min=TODAY;$('co').min=TODAY;
 const fd=d=>d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const nights=()=>{const o=[],a=new Date($('ci').value),b=new Date($('co').value);if(isNaN(a)||isNaN(b))return o;for(let d=new Date(a);d<b;d.setUTCDate(d.getUTCDate()+1))o.push(new Date(d));return o};
@@ -122,8 +123,8 @@ function calc(){const p=PR[pr.value],ns=nights(),cap=num('ad')>30&&apMax>15?apMa
   ns.forEach((day,ni)=>{const we=day.getUTCDay()==6,k=kk(day);const pre=kk(day)<'11-10'&&day.getUTCMonth()>=9&&day.getUTCFullYear()==2026;let t=pre?(we?d.a.sat:d.a.wk):(we?d.sat:d.wk),s=0,ex=0,fx=null;
    if(i25>=0&&(ni==i25||(bl&&ni==i25+1))){const q=bl?d.s2:d.s1;if(!q)return;t=bl?[q[0]/2,q[1]/2]:q;s=1}
    else if(p.sur&&(k=='12-25'||k=='12-26')){t=d.sat;s=1;ex=p.sur}
-   else if(ny&&(k=='12-31'||k=='01-01')){if(!d.ny)return;fx=nyP(d.ny,r.a+r.k)/2;s=2}
-   else if(o31&&k=='12-31'){if(!d.n1)return;fx=d.n1[0]+Math.max(0,r.a+r.k-2)*d.n1[1];s=3}
+   else if(ny&&(k=='12-31'||k=='01-01')){if(!d.ny)return;if(d.unit){t=[d.ny.u];fx=d.ny.u*(r.a+r.k)}else fx=nyP(d.ny,r.a+r.k)/2;s=2}
+   else if(o31&&k=='12-31'){if(!d.n1)return;if(d.unit){t=[d.n1[0]];fx=d.n1[0]*(r.a+r.k)}else fx=d.n1[0]+Math.max(0,r.a+r.k-2)*d.n1[1];s=3}
    const gr=fx!=null?Math.round(fx):Math.round(tot(d,r,t)+ex*(r.a+.5*r.k)),nt=Math.round(gr*(1-dc/100)),unit=d.unit?t[0]*(1-dc/100):nt,rt=unit<=7500?5:18,gs=Math.round(nt*rt/100);
    s==1?L.sp++:s==2?L.ny++:s==3?L.n1++:we?L.we++:L.wk++;L.gross+=gr;L.net+=nt;L.gst+=gs;gross+=gr;net+=nt;g[rt][0]+=nt;g[rt][1]+=gs});
   lines.push(L)});
