@@ -51,12 +51,12 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 <p class="note" id="times"></p></div>
 <div class="card"><h2>2 · Guests</h2><div class="g">
 <label>Adults (10+ yrs)<input id="ad" type="number" min="1" value="2"></label>
-<label>Children 5–10 yrs (50%)<input id="k5" type="number" min="0" value="0"></label>
-<label>Kids 0–5 yrs (free)<input id="k0" type="number" min="0" value="0"></label>
+<label>Children 5–9 yrs (50%)<input id="k5" type="number" min="0" value="0"></label>
+<label>Kids 0–4 yrs (free)<input id="k0" type="number" min="0" value="0"></label>
 <label>Pets (free)<input id="pt" type="number" min="0" value="0"></label></div></div>
 <div class="card"><h2>3 · Accommodation</h2><div id="rooms"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="s" id="addr">+ Add room</button><button class="s" id="auto">Auto-assign guests</button><span id="alloc" class="note"></span></div>
-<p class="note">Two guests are covered by the room rate. Each extra adult pays the extra-person rate; extra children (5–10) pay 50% of it.</p></div>
+<p class="note">Two guests are covered by the room rate. Each extra adult pays the extra-person rate; extra children (5–9) pay 50% of it.</p></div>
 <div class="card"><h2>4 · Services</h2>
 <div class="ar"><label><input type="checkbox" id="drv"> Driver food (₹1,000 / driver / night)</label><input id="drvn" type="number" min="1" value="1" disabled></div>
 <div id="adds"></div><div id="cx"></div><div style="margin-top:10px"><button class="s" id="cxadd">+ Add another service</button></div><p class="note">Add-on amounts are entered by sales (before tax) and attract 18% GST. Use “Add another service” for anything not on the list – add as many as you need.</p></div>
@@ -78,29 +78,35 @@ karjat:{bundle:1,name:'Shelu, Karjat',in:'3:00 PM',out:'11:00 AM',rooms:{forest:
  nyinc:['New Year Carnival (31 Dec - 2 Jan): last sundowner pool party (Greek white theme), live band till midnight, carnival and beer games, fireworks after the countdown','BYOB bar - bring your own booze, we make the cocktails (chargeable)','High tea, dinner and breakfast, plus kayaking','Glampsite stay - room service is not available']},
 kamshet:{bundle:1,name:'Kamshet, Lonavala',in:'3:00 PM',out:'11:00 AM',rooms:{rangers:Object.assign(R4('Rangers Den',[9000,3150],[12000,4200],4,[15000,3500],[26000,6000]),{ny:{s:{2:45000,4:70000,5:80000},max:5}}),sambars:Object.assign(R4('Sambars Den',[10000,3500],[13000,4550],4,[16000,3500],[28000,6000]),{ny:{s:{4:70000,5:85000,6:100000},max:6}}),colony:{n:'The Colony (dorm bed)',unit:1,max:99,wk:[3000],sat:[3500],s1:[3500],s2:[6000]}},
  inc:['Air-conditioned room, queen bed, attached washroom with geyser, towels','Breakfast, evening high tea and buffet dinner (Veg / Non-Veg / Jain – pick one)','Swimming pool and kayaking (weather dependent)','Live band on Saturdays, movie nights on weekdays','Zipline, rappelling, rock climbing, Burma bridge and river crossing are paid add-ons'],
- nyinc:['New Year Carnival (31 Dec - 2 Jan): last sundowner pool party (Greek white theme), live band till midnight, carnival and beer games, fireworks after the countdown','BYOB bar - bring your own booze, we make the cocktails (chargeable)','High tea, dinner and breakfast','Adventure activities (the Big 5) are extra: ₹3,500 per person if booked in advance','Glampsite stay - room service is not available']},
-alibaug:{sur:1000,name:'Awas, Alibaug',in:'2:00 PM',out:'11:00 AM',rooms:{coves:Object.assign(R4('Beach Coves',[7500,2625],[9000,3150]),{ny:{s:{2:30000},x:10000,max:4}}),rangers:Object.assign(R4('Rangers Den',[8000,2800],[10000,3500]),{ny:{s:{2:30000},x:10000,max:4}}),cocohut:Object.assign(R4('Cocohut',[6500,0],[7000,0],2),{ny:{s:{2:25000},max:2}})},
+ nyinc:['New Year Carnival (31 Dec - 2 Jan): last sundowner pool party (Greek white theme), live band till midnight, carnival and beer games, fireworks after the countdown','BYOB bar - bring your own booze, we make the cocktails (chargeable)','High tea, dinner and breakfast, plus kayaking, rifle shooting and archery','Adventure activities (the Big 5) are extra: ₹3,500 per person if booked in advance','Glampsite stay - room service is not available']},
+alibaug:{bundle:1,name:'Awas, Alibaug',in:'2:00 PM',out:'11:00 AM',rooms:{coves:Object.assign(R4('Beach Coves',[7500,2625],[9000,3150]),{ny:{s:{2:30000},x:10000,max:4}}),rangers:Object.assign(R4('Rangers Den',[8000,2800],[10000,3500]),{ny:{s:{2:30000},x:10000,max:4}}),cocohut:Object.assign(R4('Cocohut',[6500,0],[7000,0],2),{ny:{s:{2:25000},max:2}})},
  inc:['Air-conditioned room, queen bed, attached washroom, towels','Breakfast and evening high tea buffet (Veg / Non-Veg / Jain – pick one)','Swimming pool, outdoor and board games','Live band on Saturdays, movie nights on weekdays','Awas Beach a short walk away'],
  nyinc:['New Year Carnival (31 Dec - 2 Jan): last sundowner pool party (Greek white theme), live band till midnight, carnival and beer games, fireworks after the countdown','BYOB bar - bring your own booze, we make the cocktails (chargeable)','Meals are not included (food at Buddha Cafe is chargeable)','Glampsite stay - room service is not available']}};
 const CNY=['New Year package (31 Dec - 2 Jan) is a once-in-a-year event: no date change is possible.','In case of cancellation, no refund will be given.'];
+const CXM=['Christmas is a festive date: bookings cannot be moved to other dates once confirmed.','Cancellations for the Christmas package are not eligible for any refund.'];
 const ADD={karjat:['Date night setup','Birthday celebration decor','Proposal / anniversary arrangements','Bonfire','Picnic by the river','Private game night setup'],
 kamshet:['Date night setup','Birthday celebration decor','Proposal / anniversary arrangements','Campfire under the stars','Adventure activities','Private game night setup','Barbeque'],
 alibaug:['Date night setup','Birthday celebration decor','Proposal / anniversary arrangements','Spa & massages','Picnic by the beach','Private game night setup']};
 const CAN=['Cancelled 15 days prior to check-in: 40% cancellation charge.','Cancelled 8-14 days before check-in: 60% cancellation charge.','Cancelled 4 days or less before check-in: 100% cancellation charge.','No date changes or refunds within 3 days of check-in.','No date changes or refunds for weekends, long weekends, public holidays and festivals (Diwali, Christmas, NYE, Holi, etc.).','All valid refunds are processed via bank transfer or GPay.'];
 const PRE={karjat:{forest:[[8000,2750],[11000,2750]],rangers:[[8000,2750],[11000,2750]],hunters:[[6500,2750],[9000,2750]]},kamshet:{sambars:[[8000,2750],[11000,2750]],rangers:[[8000,2750],[11000,2750]],colony:[[2500],[3500]]},alibaug:{coves:[[7500,2750],[11000,2750]],rangers:[[7500,2750],[11000,2750]],cocohut:[[6500,0],[7500,0]]}};
 Object.keys(PRE).forEach(p=>Object.keys(PRE[p]).forEach(r=>{PR[p].rooms[r].a={wk:PRE[p][r][0],sat:PRE[p][r][1]}}));
-const NYR={karjat:{forest:[45000,80000,4],rangers:[40000,70000,4],hunters:[25000,40000,3]},kamshet:{sambars:[45000,80000,6],rangers:[40000,70000,5]},alibaug:{coves:[20000,40000,4],rangers:[25000,40000,4],cocohut:[14000,25000,2]}};
+const NYR={karjat:{forest:[25000,40000,4],rangers:[20000,35000,4],hunters:[15000,25000,3]},kamshet:{sambars:[25000,40000,6],rangers:[20000,35000,5]},alibaug:{coves:[15000,25000,4],rangers:[20000,30000,4],cocohut:[7000,12000,2]}};
 Object.keys(NYR).forEach(p=>Object.keys(NYR[p]).forEach(r=>{const[a,b,m]=NYR[p][r],d=PR[p].rooms[r];d.n1=[a,10000];d.ny={s:{2:b},x:10000,max:m}}));
-{const c=PR.kamshet.rooms.colony;c.n1=[10000,0];c.ny={u:8000,max:99}}
+{const c=PR.kamshet.rooms.colony;c.n1=[5000,0];c.ny={u:5000,max:99}}
+const XM={karjat:{forest:[[16000,4000],[31000,8000]],rangers:[[13000,4000],[25000,8000]],hunters:[[11450,4000],[21900,8000]]},kamshet:{sambars:[[15000,4500],[29000,8000]],rangers:[[14000,4500],[27000,8000]],colony:[[4500],[8000]]},alibaug:{coves:[[11000,4500],[21000,9000]],rangers:[[12000,4500],[23000,9000]],cocohut:[[9000,0],[17000,0]]}};
+Object.keys(XM).forEach(p=>Object.keys(XM[p]).forEach(r=>{PR[p].rooms[r].s1=XM[p][r][0];PR[p].rooms[r].s2=XM[p][r][1]}));
+const YE={karjat:{forest:[15000,3000],rangers:[15000,3000],hunters:[10000,3000]},kamshet:{sambars:[15000,3500],rangers:[15000,3500],colony:[5000]},alibaug:{coves:[10000,3500],rangers:[10000,3500],cocohut:[5000,0]}};
+Object.keys(YE).forEach(p=>Object.keys(YE[p]).forEach(r=>{PR[p].rooms[r].ye=YE[p][r]}));
+const isYE=d=>{const m=d.getUTCMonth()+1,n=d.getUTCDate(),y=d.getUTCFullYear();return(y==2026&&m==12&&n>=26&&n<=30)||(y==2027&&m==1&&n<=3)};
 let rooms=[],last=null,pr=$('pr');$('ci').min=TODAY;$('co').min=TODAY;
 const fd=d=>d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const nights=()=>{const o=[],a=new Date($('ci').value),b=new Date($('co').value);if(isNaN(a)||isNaN(b))return o;for(let d=new Date(a);d<b;d.setUTCDate(d.getUTCDate()+1))o.push(new Date(d));return o};
 const num=i=>Math.max(0,+$(i).value||0);
-function drawRooms(){const p=PR[pr.value];$('rooms').innerHTML=rooms.map((r,i)=>`<div class="rr" data-i="${i}"><label>Room type<select data-f="t">${Object.entries(p.rooms).map(([k,d])=>`<option value="${k}"${k==r.t?' selected':''}>${d.n}</option>`).join('')}</select></label><label>Adults<input type="number" min="0" data-f="a" value="${r.a}"></label><label>Children 5–10<input type="number" min="0" data-f="k" value="${r.k}"></label><label>Kids 0–5<input type="number" min="0" data-f="f" value="${r.f}"></label><button class="x" data-rm="1" title="Remove">✕</button></div>`).join('')}
+function drawRooms(){const p=PR[pr.value];$('rooms').innerHTML=rooms.map((r,i)=>`<div class="rr" data-i="${i}"><label>Room type<select data-f="t">${Object.entries(p.rooms).map(([k,d])=>`<option value="${k}"${k==r.t?' selected':''}>${d.n}</option>`).join('')}</select></label><label>Adults<input type="number" min="0" data-f="a" value="${r.a}"></label><label>Children 5–9<input type="number" min="0" data-f="k" value="${r.k}"></label><label>Kids 0–4<input type="number" min="0" data-f="f" value="${r.f}"></label><button class="x" data-rm="1" title="Remove">✕</button></div>`).join('')}
 function drawAdds(){const L=ADD[pr.value];$('adds').innerHTML=L.map((l,i)=>`<div class="ar"><label><input type="checkbox" data-ad="${i}"> ${l}</label><input type="number" min="0" placeholder="₹ amount" data-am="${i}" disabled></div>`).join('')}
 function autoAssign(){let a=num('ad'),k=num('k5'),f=num('k0');if(!rooms.length)rooms.push({t:Object.keys(PR[pr.value].rooms)[0],a:0,k:0,f:0});const n=rooms.length;rooms.forEach((r,i)=>{const mx=PR[pr.value].rooms[r.t].max;r.a=i==n-1?a:Math.min(a,2);a-=r.a;r.k=0;r.f=0});rooms.forEach(r=>{const mx=PR[pr.value].rooms[r.t].max;const c=Math.max(0,mx-r.a);r.k=Math.min(k,c);k-=r.k});if(k&&n)rooms[n-1].k+=k;rooms.forEach(r=>{r.f=f;f=0});drawRooms()}
 const nyP=(y,n)=>{const ks=Object.keys(y.s).map(Number).sort((a,b)=>a-b);if(y.x){const b=ks.filter(k=>k<=n).pop()||ks[0];return y.s[b]+Math.max(0,n-b)*y.x}return y.s[ks.find(k=>k>=n)||ks[ks.length-1]]};
-const nl=L=>[L.ny&&L.ny+' New Year package',L.n1&&L.n1+' New Year (31 Dec)',L.sp&&L.sp+' Christmas special',L.wk&&L.wk+' weekday',L.we&&L.we+' Saturday'].filter(Boolean).join(' + ')+' night(s)';
+const nl=L=>[L.ny&&L.ny+' New Year package',L.ye&&L.ye+' Year-End Escape',L.n1&&L.n1+' New Year (31 Dec)',L.sp&&L.sp+' Christmas special',L.wk&&L.wk+' weekday',L.we&&L.we+' Saturday'].filter(Boolean).join(' + ')+' night(s)';
 const tot=(d,r,t)=>d.unit?t[0]*r.a+t[0]*.5*r.k:t[0]+Math.max(0,r.a-2)*t[1]+Math.max(0,r.k-Math.max(0,2-r.a))*t[1]*.5;
 function calc(){const p=PR[pr.value],ns=nights(),cap=num('ad')>30&&apMax>15?apMax:num('ad')>15?15:10,dc=Math.min(cap,num('dis')),E=[],ds=ns.map(d=>d.toISOString().slice(0,10));
  $('times').textContent=`Check-in from ${p.in} · Check-out by ${p.out}`;
@@ -118,21 +124,22 @@ function calc(){const p=PR[pr.value],ns=nights(),cap=num('ad')>30&&apMax>15?apMa
  $('alloc').innerHTML=ok?'<span class="ok">✓ All guests assigned</span>':`<span class="bad">Assigned ${sa}/${num('ad')} adults, ${sk}/${num('k5')} children, ${sf}/${num('k0')} kids</span>`;
  if(!ok)E.push('Room allocation does not match the guest count');
  let lines=[],gross=0,net=0,g={5:[0,0],18:[0,0]};
- rooms.forEach(r=>{const d=p.rooms[r.t],L={r:{a:r.a,k:r.k,f:r.f},key:r.t,nm:d.n,wk:0,we:0,sp:0,ny:0,n1:0,net:0,gst:0,gross:0};
+ rooms.forEach(r=>{const d=p.rooms[r.t],L={r:{a:r.a,k:r.k,f:r.f},key:r.t,nm:d.n,wk:0,we:0,sp:0,ny:0,n1:0,ye:0,net:0,gst:0,gross:0};
   if(r.a<1)E.push(d.n+': needs at least 1 adult');{const mx=nyA&&d.ny?d.ny.max:d.max;if(!d.unit&&r.a+r.k>mx)E.push(`${d.n}: max ${mx} guests per room`)}
   ns.forEach((day,ni)=>{const we=day.getUTCDay()==6,k=kk(day);const pre=kk(day)<'11-10'&&day.getUTCMonth()>=9&&day.getUTCFullYear()==2026;let t=pre?(we?d.a.sat:d.a.wk):(we?d.sat:d.wk),s=0,ex=0,fx=null;
    if(i25>=0&&(ni==i25||(bl&&ni==i25+1))){const q=bl?d.s2:d.s1;if(!q)return;t=bl?[q[0]/2,q[1]/2]:q;s=1}
    else if(p.sur&&(k=='12-25'||k=='12-26')){t=d.sat;s=1;ex=p.sur}
    else if(ny&&(k=='12-31'||k=='01-01')){if(!d.ny)return;if(d.unit){t=[d.ny.u];fx=d.ny.u*(r.a+r.k)}else fx=nyP(d.ny,r.a+r.k)/2;s=2}
    else if(o31&&k=='12-31'){if(!d.n1)return;if(d.unit){t=[d.n1[0]];fx=d.n1[0]*(r.a+r.k)}else fx=d.n1[0]+Math.max(0,r.a+r.k-2)*d.n1[1];s=3}
+   else if(d.ye&&isYE(day)){t=d.ye;s=4}
    const gr=fx!=null?Math.round(fx):Math.round(tot(d,r,t)+ex*(r.a+.5*r.k)),nt=Math.round(gr*(1-dc/100)),unit=d.unit?t[0]*(1-dc/100):nt,rt=unit<=7500?5:18,gs=Math.round(nt*rt/100);
-   s==1?L.sp++:s==2?L.ny++:s==3?L.n1++:we?L.we++:L.wk++;L.gross+=gr;L.net+=nt;L.gst+=gs;gross+=gr;net+=nt;g[rt][0]+=nt;g[rt][1]+=gs});
+   s==1?L.sp++:s==2?L.ny++:s==3?L.n1++:s==4?L.ye++:we?L.we++:L.wk++;L.gross+=gr;L.net+=nt;L.gst+=gs;gross+=gr;net+=nt;g[rt][0]+=nt;g[rt][1]+=gs});
   lines.push(L)});
  const dn=$('drv').checked?num('drvn')*ns.length*1000:0,ad=[];
  document.querySelectorAll('[data-ad]').forEach(c=>{const i=c.dataset.ad,a=num2(i);if(c.checked&&a>0)ad.push({l:ADD[pr.value][i],a})});
  document.querySelectorAll('#cx .cxr').forEach(r=>{const a=Math.max(0,+r.querySelector('[data-ca]').value||0);if(a>0)ad.push({l:r.querySelector('[data-cn]').value.trim()||'Other service',a})});
  const svc=dn+ad.reduce((s,x)=>s+x.a,0),gsv=Math.round(svc*.18),gst=g[5][1]+g[18][1],total=net+gst+svc+gsv;
- last={ny:nyA,n1:o31,pk:pr.value,ns:ns.map(d=>d.toISOString()),m:{gn:$('gn').value,rn:$('rn').value,rp:$('rp').value,ad:num('ad'),k5:num('k5'),k0:num('k0'),pt:num('pt'),nr:rooms.length},lines,gross,dc,net,g,gst,dn,ad,svc,gsv,total,E};
+ last={ny:nyA,n1:o31,xm:i25>=0,pk:pr.value,ns:ns.map(d=>d.toISOString()),m:{gn:$('gn').value,rn:$('rn').value,rp:$('rp').value,ad:num('ad'),k5:num('k5'),k0:num('k0'),pt:num('pt'),nr:rooms.length},lines,gross,dc,net,g,gst,dn,ad,svc,gsv,total,E};
  const x=(l,v,c)=>`<div class="t ${c||''}"><span>${l}</span><span>${v}</span></div>`;
  $('sum').innerHTML=`<h3>${p.name}</h3><p class="note">${ns.length?fd(ns[0])+' → '+fd(new Date(ns[ns.length-1].getTime()+864e5))+' · '+ns.length+' night'+(ns.length>1?'s':''):'Select dates to see the quote'}</p><hr>`+
  lines.map(L=>x(`${L.nm}<br><span class="note">${nl(L)}</span>`,INR(L.gross))).join('')+
@@ -141,7 +148,7 @@ function calc(){const p=PR[pr.value],ns=nights(),cap=num('ad')>30&&apMax>15?apMa
  (dn?x('Driver food',INR(dn)):'')+ad.map(a=>x(a.l,INR(a.a))).join('')+(gsv?x('GST 18% on services',INR(gsv),'m'):'')+
  `<div class="tot"><span>Total payable</span><span>${INR(total)}</span></div>`+
  (E.length?`<div class="errs">${E.map(e=>`<div>${e}</div>`).join('')}</div>`:'')+
- (nyA&&rooms.some(r=>r.k)?'<p class="note">New Year pricing: children 5–10 are counted as full guests for the package price.</p>':'')+`<p class="note">Quote number is assigned when you save. Valid for 2 days from the issue date.</p><button id="dl" ${E.length?'disabled':''} style="width:100%">${editing?'Save as version '+(editing.version+1)+' &amp; download PDF':'Save quote &amp; download PDF'}</button><p class="note" id="st"></p>`;
+ (nyA&&rooms.some(r=>r.k)?'<p class="note">New Year pricing: children 5–9 are counted as full guests for the package price.</p>':'')+`<p class="note">Quote number is assigned when you save. Valid for 2 days from the issue date.</p><button id="dl" ${E.length?'disabled':''} style="width:100%">${editing?'Save as version '+(editing.version+1)+' &amp; download PDF':'Save quote &amp; download PDF'}</button><p class="note" id="st"></p>`;
  $('dl').onclick=gen}
 const num2=i=>Math.max(0,+(document.querySelector(`[data-am="${i}"]`)||{}).value||0);
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='pr')return;const rr=t.closest&&t.closest('.rr');
@@ -176,7 +183,7 @@ function makePDF(R,sn,ver,is,ex){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:
  bgp=()=>{fc([248,246,241]);doc.rect(0,0,595,842,'F');doc.setDrawColor(236,231,220);doc.setLineWidth(.7);for(let k=0;k<34;k++){const y0=k*26-8,ph=k*.65,am=5+(k%3)*1.6,sg=[];let py=0;for(let x=6;x<=601;x+=6){const yy=Math.sin(x/72+ph)*am;sg.push([6,yy-py]);py=yy}doc.lines(sg,0,y0,[1,1],'S')}},
  rs=n=>'₹'+Math.round(n).toLocaleString('en-IN'),fl=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),fdl=d=>d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}),
  out=new Date(ns[ns.length-1].getTime()+864e5),sl=ver>1?sn+' · v'+ver:sn,ph='+91 '+String(m.rp).replace(/\D/g,'').slice(-10),adl=m.ad,k5=m.k5,k0=m.k0,
- gt=[adl+' adult'+(adl>1?'s':''),k5?k5+' child'+(k5>1?'ren':'')+' (5–10)':'',k0?k0+' under 5':'',m.pt?m.pt+' pet'+(m.pt>1?'s':''):''].filter(Boolean).join(', '),
+ gt=[adl+' adult'+(adl>1?'s':''),k5?k5+' child'+(k5>1?'ren':'')+' (5–9)':'',k0?k0+' under 5':'',m.pt?m.pt+' pet'+(m.pt>1?'s':''):''].filter(Boolean).join(', '),
  pill=(x,y,w,h,s)=>{fc(BL);doc.roundedRect(x,y,w,h,h/2,h/2,'F');T(s,x+w/2,y+h/2+3,{f:'PoppinsS',z:8,c:W,al:'center'})};
  let y=0;
  const head=()=>{glass(M,28,CW,40,20);doc.addImage(IMG.logob,'PNG',M+18,34,28*IMG.logow_r,28);T('QUOTATION',M+CW/2,52,{f:'PoppinsM',z:7,c:BL,cs:2.6,al:'center'});pill(X2-116,35,104,26,sl)},
@@ -194,7 +201,7 @@ function makePDF(R,sn,ver,is,ex){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:
  dr(1,0,'Guests',gt);dr(1,1,'Guest name',(m.gn||'').trim()||'—');dr(1,2,'Prepared by',(m.rn||'').trim()+' · '+ph);
  y=380+28;lab('Your stay',M+4,y,OR);y+=12;
  R.lines.forEach(L=>{need(108);glass(M,y,CW,92,22);rimg(IMG['room_'+R.pk+'_'+L.key],'JPEG',M+12,y+13,96,66,14,.783);
-  T(L.nm,M+128,y+36,{f:'Serif',z:15.5});T([L.r.a+' adult'+(L.r.a>1?'s':''),L.r.k?L.r.k+' child (5–10)':'',L.r.f?L.r.f+' under 5':''].filter(Boolean).join(', '),M+128,y+52,{z:8,c:GR});T(nl(L),M+128,y+67,{f:'PoppinsM',z:7,c:MU});
+  T(L.nm,M+128,y+36,{f:'Serif',z:15.5});T([L.r.a+' adult'+(L.r.a>1?'s':''),L.r.k?L.r.k+' child (5–9)':'',L.r.f?L.r.f+' under 5':''].filter(Boolean).join(', '),M+128,y+52,{z:8,c:GR});T(nl(L),M+128,y+67,{f:'PoppinsM',z:7,c:MU});
   const ax=X2-22;T(rs(L.net),ax,y+40,{f:'PoppinsS',z:17,al:'right'});
   if(R.dc){doc.setFont('Poppins','normal');doc.setFontSize(8);const s=rs(L.gross),w=doc.getTextWidth(s);T(s,ax,y+57,{z:8,c:GR,al:'right'});doc.setDrawColor(209,52,52);doc.setLineWidth(.9);doc.line(ax-w-2,y+54.3,ax+1,y+54.3);T(R.dc+'% off · before tax',ax,y+70,{z:6.8,c:GR,al:'right'})}else T('before tax',ax,y+56,{z:7,c:GR,al:'right'});
   y+=108});
@@ -205,7 +212,7 @@ function makePDF(R,sn,ver,is,ex){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:
  const lines=(items,w)=>{doc.setFont('Poppins','normal');doc.setFontSize(8.5);return items.map(t=>doc.splitTextToSize(t,w))},
  ch=(ls,e)=>82+ls.reduce((a,l)=>a+l.length*12+6,0)+(e||0),
  dcard=(x,yy,w,h,lb,ti,ls,dk,tags,note)=>{if(dk){fc(PE);doc.roundedRect(x,yy,w,h,22,22,'F')}else glass(x,yy,w,h,22);lab(lb,x+22,yy+30,dk?[240,205,150]:OR);T(ti,x+22,yy+53,{f:'Serif',z:15.5,c:dk?W:INK});let cy=yy+78;ls.forEach((l,i)=>{fc(dk?MU:OR);doc.circle(x+25,cy-2.8,1.8,'F');if(tags&&tags[i]){fc(OR);doc.roundedRect(x+w-22-38,cy-9,38,12,6,6,'F');T('ADDED',x+w-22-19,cy-0.6,{f:'PoppinsS',z:5.8,c:W,al:'center',cs:.6})}l.forEach(s=>{T(s,x+36,cy,{z:8.5,c:dk?W:INK});cy+=12});cy+=6});if(note)T(note,x+22,cy+4,{s:'normal',z:7,c:GR})};
- {const cn=R.ny?(R.n1?['New Year stay (31 Dec) is a once-in-a-year event: no date change is possible.',CNY[1]]:CNY):CAN,GOOD=['100% advance payment confirms the booking.','Pets are welcome at no extra charge.','Children under 5 stay free; children 5–10 are charged at 50%.','Pet food is the same as the meals prepared for guests.','Driver stay is not provided – drivers can rest in the vehicle and use the washrooms on the facility.','Activities and add-ons are subject to availability and weather.'],
+ {const cn=R.ny?(R.n1?['New Year stay (31 Dec) is a once-in-a-year event: no date change is possible.',CNY[1]]:CNY):R.xm?CXM:CAN,GOOD=['100% advance payment confirms the booking.','Pets are welcome at no extra charge.','Children under 5 stay free; children 5–9 are charged at 50%.','Pet food is the same as the meals prepared for guests.','Driver stay is not provided – drivers can rest in the vehicle and use the washrooms on the facility.','Activities and add-ons are subject to availability and weather.'],
  ao=lines(ADD[R.pk],146),inc=lines(R.ny?p.nyinc.map(s=>R.n1?s.replace('(31 Dec - 2 Jan)','(31 Dec)'):s):p.inc,189),gd=lines(GOOD,189),cl=lines(cn,189),h1=Math.max(ch(ao,16),ch(inc)),h2=Math.max(ch(gd),ch(cl));
  need(h1);dcard(M,y,247,h1,'Add-ons','Make it special',ao,0,ADD[R.pk].map(t=>R.ad.some(x=>x.l===t)),'Rates on request – ask your sales rep.');dcard(M+268,y,247,h1,"What's included",'Included in your stay',inc);y+=h1+16;
  need(h2);dcard(M,y,247,h2,'Good to know','Before you arrive',gd);dcard(M+268,y,247,h2,'Cancellation policy','Please read before booking',cl,1);y+=h2+16}
